@@ -10,18 +10,22 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const errors = [];
 const extFor = (buf) => buf.subarray(0, 4).toString('hex') === '89504e47' ? 'png' : buf.subarray(0, 3).toString('hex') === 'ffd8ff' ? 'jpg' : buf.subarray(8, 12).toString() === 'WEBP' ? 'webp' : buf.subarray(0, 3).toString() === 'GIF' ? 'gif' : 'bin';
 async function get(url) { for (let i = 0; i < 4; i++) { try { const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'image/jpeg,image/png,*/*;q=0.5' }, redirect: 'follow' }); if (!r.ok) throw new Error(r.status); return Buffer.from(await r.arrayBuffer()); } catch (e) { if (i === 3) throw e; await new Promise(r => setTimeout(r, 1500 * (i + 1))); } } }
-// Originals live in originals/images. Ones already filed under a page folder are listed in
-// content/originals.json and are skipped; a newly fetched one lands at the top level by id.
+// Originals live in originals/images. content/originals.json lists each one's page folder and
+// name: a file already there is skipped, and a fetched one is saved there. An image the list
+// does not know lands at the top level under its id.
 const originalsPath = path.join(root, 'content/originals.json');
 const originals = fs.existsSync(originalsPath) ? JSON.parse(fs.readFileSync(originalsPath, 'utf8')) : {};
 const originalsDir = path.join(root, 'originals/images'); fs.mkdirSync(originalsDir, { recursive: true });
+for (const dir of ['public/media/video', 'public/media/files']) fs.mkdirSync(path.join(root, dir), { recursive: true });
 async function image(url) {
   const id = url.split('/').at(-2);
   if (originals[id] && fs.existsSync(path.join(originalsDir, originals[id]))) return;
   if (manifest.images[url] && fs.existsSync(path.join(originalsDir, path.basename(manifest.images[url].path)))) return;
   const buf = await get(url + '?format=original');
   const rel = `/media/images/${id}.${extFor(buf)}`;
-  fs.writeFileSync(path.join(originalsDir, path.basename(rel)), buf);
+  const filed = originals[id] && path.extname(originals[id]) === path.extname(rel) ? originals[id] : path.basename(rel);
+  fs.mkdirSync(path.dirname(path.join(originalsDir, filed)), { recursive: true });
+  fs.writeFileSync(path.join(originalsDir, filed), buf);
   manifest.images[url] = { path: rel, bytes: buf.length };
 }
 // Squarespace serves native video as HLS (MPEG-TS byte ranges, AES-128 with a public key URI).

@@ -7,10 +7,14 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'content/media-manif
 const originals = JSON.parse(fs.readFileSync(path.join(root, 'content/originals.json'), 'utf8'));
 const outDir = path.join(root, 'public/media/images'); fs.mkdirSync(outDir, { recursive: true });
 const WIDTHS = [300, 500, 750, 1000, 1500, 2500];
-const index = {}; const entries = Object.entries(manifest.images); let done = 0;
+const indexPath = path.join(root, 'content/images.json');
+const previous = fs.existsSync(indexPath) ? JSON.parse(fs.readFileSync(indexPath, 'utf8')) : {};
+const index = {}; const entries = Object.entries(manifest.images); let done = 0; const missing = [];
 async function one([url, info]) {
   const file = path.basename(info.path); const id = file.replace(/\.\w+$/, ''); const ext = file.split('.').pop();
-  const src = path.join(root, 'originals/images', originals[id] ?? file);
+  // The original is in its page folder, or at the top level under its id when freshly downloaded.
+  const src = [originals[id], file].filter(Boolean).map((rel) => path.join(root, 'originals/images', rel)).find((p) => fs.existsSync(p));
+  if (!src) { missing.push(originals[id] ?? file); if (previous[url]) index[url] = previous[url]; return; }
   const meta = await sharp(src, { animated: ext === 'gif' }).metadata();
   const w = meta.width, h = meta.pageHeight || meta.height;
   if (ext === 'gif') {
@@ -27,5 +31,7 @@ async function one([url, info]) {
   if (++done % 100 === 0) console.log(done, '/', entries.length);
 }
 let i = 0; await Promise.all(Array.from({ length: 6 }, async () => { while (i < entries.length) await one(entries[i++]); }));
-fs.writeFileSync(path.join(root, 'content/images.json'), JSON.stringify(index, null, 1));
+// Written in the manifest's order so the file does not change between runs.
+fs.writeFileSync(indexPath, JSON.stringify(Object.fromEntries(entries.filter(([url]) => index[url]).map(([url]) => [url, index[url]])), null, 1));
+if (missing.length) console.log(`${missing.length} originals not found in originals/images (run pnpm media:download, or copy the folder across), e.g. ${missing[0]}`);
 console.log('images', Object.keys(index).length);

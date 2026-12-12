@@ -65,7 +65,7 @@ matches for widths and top positions:
 Media is about 3 GB and is kept out of git (see `.gitignore`).
 
 ```bash
-pnpm media:download   # fetch originals (only works while the old site is still online)
+pnpm media:download   # fetch originals and videos (needs ffmpeg; only works while the old site is still online)
 pnpm media:images     # build WebP renditions into public/media/images
 pnpm content          # regenerate content/pages.json from source/html
 ```
@@ -81,6 +81,10 @@ keeps the old ones in `originals/before-upscale`, and rebuilds the site's image 
 
 Squarespace serves images at 2500px at most, so 401 images that were uploaded larger were
 downloaded at 2500px. The photographer's own files would be better sources for those.
+
+On a fresh clone there is no media. Either copy `public/media` and `originals` from an existing
+copy of the project (this also brings any upscaled images), or run `pnpm media:download` and
+then `pnpm media:images` to rebuild them from the old site.
 
 Keep a backup of `originals/` and `public/media/` before the Squarespace site is closed.
 After that they cannot be downloaded again.
