@@ -1,0 +1,10 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+# Media is about 3 GB. It is kept out of git; re-create it with
+# `pnpm media:download && pnpm media:images`, or copy the folders across.
+/originals
+/public/media

@@ -1,0 +1,175 @@
+/*
+  Sesse Lind — site stylesheet.
+
+  Styling lives on the components as Tailwind classes. This file holds what classes cannot:
+  the design tokens, the base type, and the few rules for markup the site does not write
+  itself (the rich text and the grid positions that come from content/pages.json).
+
+  Most sizes scale with the viewport (vw / vmax), which is why few fixed pixel sizes appear.
+*/
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'aktiv-grotesk', 'Aktiv Grotesk', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --color-link: hsl(42.857 3.867% 64.51%);
+
+  /* Phones end below md; the narrow lightbox layout ends below sm. */
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+
+  --ease-swift: cubic-bezier(0.2, 0.6, 0.3, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* The header collapses to the burger menu on phones and on touch tablets. */
+@custom-variant compact {
+  @media only screen and (pointer: coarse) and (max-width: 1024px), screen and (max-width: 799px) {
+    @slot;
+  }
+}
+
+:root {
+  --page-padding: 4vw; /* desktop side gutter */
+  --mobile-gutter: 6vw;
+  --max-page-width: 1800px;
+
+  /* Names the grid sections' own layout rules expect. */
+  --sqs-site-gutter: var(--page-padding);
+  --sqs-mobile-site-gutter: var(--mobile-gutter);
+  --sqs-site-max-width: var(--max-page-width);
+
+  /* Fluid type: grows with the viewport, capped at the maximum page width. */
+  --title-size: min(calc(1 * 1.2vw + 1rem), max(calc(1 * 0.012 * var(--max-page-width) + 1rem), 2rem));
+  --h2-size: min(calc(1.8 * 1.2vw + 1rem), max(calc(1.8 * 0.012 * var(--max-page-width) + 1rem), 2.8rem));
+
+  /* Header height = vertical padding + the title's line box. The first section clears it. */
+  --header-pad-y: 2.2vw;
+  --header-height: calc(2 * var(--header-pad-y) + 1.4 * var(--title-size));
+}
+
+@media screen and (max-width: 767px) and (orientation: portrait) {
+  :root {
+    --title-size: calc(1 * 0.012 * min(100vh, 900px) + 1rem);
+    --h2-size: calc(1.8 * 0.012 * min(100vh, 900px) + 1rem);
+  }
+}
+
+@media only screen and (pointer: coarse) and (max-width: 1024px), screen and (max-width: 799px) {
+  :root {
+    --header-height: calc(2 * var(--mobile-gutter) + max(37px, 1.4 * var(--title-size)));
+  }
+}
+
+@layer base {
+  html {
+    /* Keeps the scrollbar's space on short pages, so the layout does not shift between pages. */
+    scrollbar-gutter: stable;
+    line-height: normal;
+  }
+
+  body {
+    background: #fff;
+    color: #000;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 2rem 0;
+    font-weight: 700;
+    line-height: 1.4em;
+    letter-spacing: 0;
+  }
+
+  h1 {
+    font-size: 2em;
+  }
+
+  h2 {
+    font-size: var(--h2-size);
+    line-height: calc(1.4em * (1 + (1 - 2.8) / 25));
+  }
+
+  h3 {
+    font-size: 1.17em;
+  }
+
+  p {
+    margin: 1rem 0;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.8em;
+    letter-spacing: 0;
+  }
+
+  a,
+  button {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* Text written in the original editor arrives as HTML. */
+  .rich-text > *:first-child {
+    margin-top: 0;
+  }
+
+  .rich-text > *:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Empty paragraphs are used as spacers and keep a full line of height. */
+  .rich-text p:empty::before {
+    content: '\200b';
+  }
+
+  .rich-text a {
+    color: var(--color-link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .rich-text strong {
+    font-weight: 700;
+  }
+
+  .sqsrte-text-color--black {
+    color: #000;
+  }
+
+  /* Seek bar of the minimal video player. Range tracks and thumbs can only be styled here. */
+  .seek-bar {
+    appearance: none;
+    background: transparent;
+  }
+
+  .seek-bar::-webkit-slider-runnable-track {
+    height: 3px;
+    background: linear-gradient(to right, #fff var(--value, 0%), rgb(255 255 255 / 0.35) var(--value, 0%));
+  }
+
+  .seek-bar::-moz-range-track {
+    height: 3px;
+    background: linear-gradient(to right, #fff var(--value, 0%), rgb(255 255 255 / 0.35) var(--value, 0%));
+  }
+
+  .seek-bar::-webkit-slider-thumb {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    margin-top: -5px;
+    border-radius: 100%;
+    background: #fff;
+  }
+
+  .seek-bar::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border: 0;
+    border-radius: 100%;
+    background: #fff;
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "sesselind",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 4310",
+    "build": "next build",
+    "serve": "npx serve out -l 4311",
+    "content": "node scripts/extract-content.mjs",
+    "media:download": "node scripts/download-media.mjs",
+    "media:images": "node scripts/optimize-images.mjs",
+    "media:upscaled": "node scripts/import-upscaled.mjs",
+    "media:audit": "node scripts/audit-images.mjs"
+  },
+  "dependencies": {
+    "motion": "^15.0.1",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "cheerio": "^1.2.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}

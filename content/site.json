@@ -1,0 +1,27 @@
+{
+ "title": "SESSE LIND",
+ "url": "https://www.sesselind.com",
+ "nav": [
+  {
+   "label": "Overview",
+   "href": "/"
+  },
+  {
+   "label": "Beauty",
+   "href": "/beauty"
+  },
+  {
+   "label": "Beauty Motion",
+   "href": "/beautymotion"
+  },
+  {
+   "label": "How To Motion",
+   "href": "/how-to-motion"
+  },
+  {
+   "label": "Info",
+   "href": "/info"
+  }
+ ],
+ "instagram": "http://instagram.com/sessenyc"
+}
