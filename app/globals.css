@@ -32,6 +32,7 @@
   --page-padding: 4vw; /* desktop side gutter */
   --mobile-gutter: 6vw;
   --max-page-width: 1800px;
+  --media-gap: 16px; /* between images, videos and rows of them, on every page; see components/spacing.ts */
 
   /* Names the grid sections' own layout rules expect. */
   --sqs-site-gutter: var(--page-padding);

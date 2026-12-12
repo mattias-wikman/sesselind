@@ -3,9 +3,14 @@ import { notFound } from 'next/navigation';
 import { pages } from '@/lib/content';
 import { FilmOverlayProvider } from '@/components/FilmOverlay';
 import { GridSection } from '@/components/GridSection';
+import { isMediaSection } from '@/lib/media-rows';
+import type { Section } from '@/lib/content';
 import { StripsGallery } from '@/components/StripsGallery';
 
 type Params = { slug?: string[] };
+
+/** Sections made of images and video: galleries, and grid sections laid out as media rows. */
+const isMedia = (section?: Section) => section?.type === 'strips' || (section?.type === 'grid' && isMediaSection(section));
 export const dynamicParams = false;
 
 export function generateStaticParams(): Params[] {
@@ -30,8 +35,10 @@ export default async function Page({ params }: { params: Promise<Params> }) {
     <FilmOverlayProvider>
       <article>
         {sections.map((section, index) => {
-          if (section.type === 'grid') return <GridSection key={section.id} section={section} opening={index === 0} />;
-          if (section.type === 'strips') return <StripsGallery key={section.id} section={section} opening={index === 0} />;
+          // Two media sections in a row are spaced like the images inside them.
+          const spacing = { opening: index === 0, afterMedia: isMedia(sections[index - 1]), beforeMedia: isMedia(sections[index + 1]) };
+          if (section.type === 'grid') return <GridSection key={section.id} section={section} {...spacing} />;
+          if (section.type === 'strips') return <StripsGallery key={section.id} section={section} {...spacing} />;
           // A gallery with no images still holds its place on the page.
           return (
             <section key={section.id} className="relative box-border flex items-center first:pt-(--header-height)">

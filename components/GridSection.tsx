@@ -1,5 +1,7 @@
 import type { Block, GridSectionData } from '@/lib/content';
 import { imageSrc, imageSrcSet, pages, site } from '@/lib/content';
+import type { MediaRow } from '@/lib/media-rows';
+import { isMediaSection, mediaRows } from '@/lib/media-rows';
 import { FilmTile } from './FilmOverlay';
 import { INSTAGRAM_PATH } from './InstagramPath';
 import { VideoBlock } from './VideoBlock';
@@ -38,12 +40,74 @@ function phoneGapFix(section: GridSectionData): string {
   return `@media (max-width: 767px) { .fluid-engine.${section.id} { column-gap: ${phoneGap}; --grid-gutter: calc(var(--sqs-mobile-site-gutter, 6vw) - ${phoneGap}); } }`;
 }
 
+type SectionProps = { section: GridSectionData; opening?: boolean; afterMedia?: boolean; beforeMedia?: boolean };
+
+/**
+ * A section of media laid out as rows (see lib/media-rows.ts): one gap, --media-gap, between
+ * every tile and every row at every width. On phones the rows dissolve into a single column in
+ * the phone order the original grid gave. It shares the galleries' width and side margins.
+ * Next to another media section the space between the two is the same gap.
+ */
+function MediaRowsSection({ section, opening, afterMedia, beforeMedia }: SectionProps) {
+  const rows = mediaRows(section);
+  const top = opening ? 'pt-0' : afterMedia ? 'pt-(--media-gap)' : 'pt-[6.6vmax]';
+  const bottom = beforeMedia ? 'pb-0' : 'pb-[6.6vmax]';
+  return (
+    <section className="relative box-border first:pt-(--header-height)">
+      <div className={`mx-auto box-border max-w-[calc(var(--max-page-width)+2*var(--page-padding))] px-(--page-padding) max-md:px-(--mobile-gutter) ${top} ${bottom}`}>
+        <div className="flex flex-col gap-(--media-gap)">
+          {rows.map((row) => (
+            <Row key={row.key} row={row} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Row({ row }: { row: MediaRow }) {
+  // A row narrower than the page keeps its share of the 24 columns, gaps included, so its tiles
+  // come out the same size as those in full rows.
+  const partial = row.span < 24;
+  const style = partial
+    ? { width: `calc((100% + var(--media-gap)) * ${row.span / 24} - var(--media-gap))`, marginLeft: `calc((100% + var(--media-gap)) * ${row.offset / 24})` }
+    : undefined;
+  if (row.text) {
+    return (
+      <div className="max-md:order-(--phone-order) max-md:ml-0! max-md:w-full!" style={{ ...style, ['--phone-order' as string]: row.units[0].phoneOrder }}>
+        <BlockContent block={row.text} />
+      </div>
+    );
+  }
+  return (
+    <div className="flex gap-(--media-gap) max-md:contents" style={style}>
+      {row.units.map((unit) => (
+        // Every tile in a row gets the same height: widths follow the tiles' proportions.
+        <div
+          key={unit.key}
+          className="relative min-w-0 grow-(--ratio) basis-0 aspect-(--ratio) max-md:order-(--phone-order) max-md:w-full max-md:grow-0 max-md:basis-auto"
+          style={{ ['--ratio' as string]: unit.ratio, ['--phone-order' as string]: unit.phoneOrder }}
+        >
+          {unit.blocks.map(({ block, z }) => (
+            <div key={block.id} className="absolute inset-0 flex" style={{ zIndex: z }}>
+              <div className={`w-full min-w-0 ${block.kind === 'image' ? 'h-full' : ''}`}>
+                <BlockContent block={block} />
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * A section laid out on the fluid grid. `section.css` carries every block's grid position for
  * phones and desktop; it targets the `fluid-engine`, `fe-block`, `sqs-block` and
  * `sqs-block-alignment-wrapper` class names, which is why those stay next to the Tailwind classes.
  */
-export function GridSection({ section, opening = false }: { section: GridSectionData; opening?: boolean }) {
+export function GridSection({ section, opening = false, afterMedia = false, beforeMedia = false }: SectionProps) {
+  if (isMediaSection(section)) return <MediaRowsSection section={section} opening={opening} afterMedia={afterMedia} beforeMedia={beforeMedia} />;
   const custom = section.height === 'custom';
   const pad = custom ? `calc(${section.customHeight ?? 0}vmax / 10)` : undefined;
   // A page that opens with media starts flush under the header; a text page keeps its spacing.
