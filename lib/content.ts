@@ -1,5 +1,6 @@
 import pagesJson from '@/content/pages.json';
 import siteJson from '@/content/site.json';
+import filmRatiosJson from '@/content/film-ratios.json';
 
 export type ImageRef = { id: string; ext: 'webp' | 'gif'; widths: number[]; w: number; h: number };
 
@@ -19,6 +20,13 @@ export type Page = { slug: string; title: string; sections: Section[] };
 
 export const pages = pagesJson as unknown as Record<string, Page>;
 export const site = siteJson;
+
+const filmRatios = filmRatiosJson as Record<string, number>;
+
+/** Width / height of a Beauty Motion film, from content/film-ratios.json (pnpm media:films). */
+export function filmRatio(src: string): number | undefined {
+  return filmRatios[src];
+}
 
 /** Largest rendition, used as the plain `src`. */
 export function imageSrc(image: ImageRef, width?: number): string {

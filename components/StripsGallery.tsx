@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { StripsSectionData } from '@/lib/content';
 import { imageSrc, imageSrcSet } from '@/lib/content';
 import { EASE_DEFAULT, EASE_SWIFT } from './motion';
+import { MEDIA_GAP } from './spacing';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -52,13 +53,16 @@ function layoutStrips(ratios: number[], width: number, gutter: number, rowTarget
   return { boxes, height: Math.max(0, y - gutter) };
 }
 
-export function StripsGallery({ section, opening = false }: { section: StripsSectionData; opening?: boolean }) {
+export function StripsGallery({ section, opening = false, afterMedia = false, beforeMedia = false }: { section: StripsSectionData; opening?: boolean; afterMedia?: boolean; beforeMedia?: boolean }) {
   const listRef = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState<Layout | null>(null);
   // Seconds each image waits before it appears; an image is hidden until it has an entry.
   const [revealDelay, setRevealDelay] = useState<Record<number, number>>({});
   const [active, setActive] = useState<number | null>(null);
-  const { items, gutter, rowHeight } = section;
+  // Every gallery uses the site's one gap between images (the original's per-gallery gutter,
+  // 10px on most pages and 16px on Overview, is no longer used).
+  const { items, rowHeight } = section;
+  const gutter = MEDIA_GAP;
 
   useIsoLayoutEffect(() => {
     const list = listRef.current;
@@ -161,7 +165,7 @@ export function StripsGallery({ section, opening = false }: { section: StripsSec
           <div
             className={`mx-auto box-border max-w-[calc(var(--max-page-width)+2*var(--page-padding))] p-(--page-padding) max-md:px-(--mobile-gutter) ${
               section.width === 'full' ? 'max-md:py-(--mobile-gutter)' : ''
-            } ${opening ? 'pt-0!' : ''}`}
+            } ${opening ? 'pt-0!' : afterMedia ? 'pt-(--media-gap)!' : ''} ${beforeMedia ? 'pb-0!' : ''}`}
           >
             <div className="relative w-full" ref={listRef} style={layout ? { height: layout.height } : undefined}>
               {items.map((item, index) => {
